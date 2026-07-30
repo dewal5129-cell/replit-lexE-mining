@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, integer, date } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, integer, date, numeric } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -7,12 +7,34 @@ export const mattersTable = pgTable("matters", {
   clientId: integer("client_id").notNull(),
   title: text("title").notNull(),
   description: text("description"),
+
+  // ── Practice category ──────────────────────────────────────────────
+  // mining | mediation | arbitration | general
+  matterCategory: text("matter_category").notNull().default("mining"),
+
+  // ── Mining-specific fields (nullable for ADR matters) ──────────────
   matterType: text("matter_type").notNull().default("licensing"),
-  mineralType: text("mineral_type").notNull().default("other"),
-  licenseType: text("license_type").notNull().default("mining_lease"),
+  mineralType: text("mineral_type"),
+  licenseType: text("license_type"),
   state: text("state"),
   localGovernment: text("local_government"),
   coordinateArea: text("coordinate_area"),
+
+  // ── ADR-specific fields (nullable for mining matters) ──────────────
+  // Parties
+  claimantName: text("claimant_name"),
+  respondentName: text("respondent_name"),
+  // Dispute value
+  disputeValue: numeric("dispute_value", { precision: 18, scale: 2 }),
+  disputeCurrency: text("dispute_currency").default("NGN"),
+  // Seat & law
+  seat: text("seat"),           // e.g. Lagos, London, Abuja
+  governingLaw: text("governing_law"),  // e.g. Nigerian Law
+  // Institution & rules
+  adrInstitution: text("adr_institution"),  // e.g. ICAMA, LCA, ICC, LCIA, NCIA, ad hoc
+  adrRules: text("adr_rules"),              // e.g. ICAMA Rules 2020, UNCITRAL, ICC Rules
+
+  // ── Common workflow fields ─────────────────────────────────────────
   stage: text("stage").notNull().default("intake"),
   status: text("status").notNull().default("active"),
   leadAttorneyId: integer("lead_attorney_id"),

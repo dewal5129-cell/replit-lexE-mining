@@ -19,7 +19,9 @@ import {
   GetMatterTimelineResponse,
 } from "@workspace/api-zod";
 
-const STAGES = [
+// ── Stage sequences per practice category ────────────────────────────────────
+
+const MINING_STAGES = [
   "intake",
   "due_diligence",
   "engagement",
@@ -28,6 +30,70 @@ const STAGES = [
   "fulfilment",
   "closed",
 ];
+
+const MEDIATION_STAGES = [
+  "intake",
+  "conflict_check",
+  "appointment",
+  "pre_mediation",
+  "session",
+  "settlement",
+  "fulfilment",
+  "closed",
+];
+
+const ARBITRATION_STAGES = [
+  "intake",
+  "conflict_check",
+  "appointment",
+  "pleadings",
+  "hearing",
+  "award",
+  "enforcement",
+  "closed",
+];
+
+const GENERAL_STAGES = [
+  "intake",
+  "due_diligence",
+  "engagement",
+  "fulfilment",
+  "closed",
+];
+
+function getStages(matterCategory: string): string[] {
+  switch (matterCategory) {
+    case "mediation":    return MEDIATION_STAGES;
+    case "arbitration":  return ARBITRATION_STAGES;
+    case "general":      return GENERAL_STAGES;
+    default:             return MINING_STAGES; // mining
+  }
+}
+
+const STAGE_LABELS: Record<string, string> = {
+  // Mining
+  intake:             "Intake",
+  due_diligence:      "Due Diligence",
+  engagement:         "Engagement",
+  regulatory_filing:  "Regulatory Filing",
+  approval_tracking:  "Approval Tracking",
+  fulfilment:         "Fulfilment",
+  closed:             "Closed",
+  // ADR (mediation & arbitration)
+  conflict_check:     "Conflict Check",
+  appointment:        "Appointment",
+  // Mediation
+  pre_mediation:      "Pre-Mediation",
+  session:            "Mediation Session",
+  settlement:         "Settlement",
+  // Arbitration
+  pleadings:          "Pleadings",
+  hearing:            "Hearing",
+  award:              "Award",
+  enforcement:        "Enforcement",
+};
+
+// ── Helper ────────────────────────────────────────────────────────────────────
 
 const router: IRouter = Router();
 
@@ -41,6 +107,8 @@ async function enrichMatter(matter: typeof mattersTable.$inferSelect) {
   return { ...matter, clientName: client?.name ?? null, leadAttorneyName };
 }
 
+// ── Routes ────────────────────────────────────────────────────────────────────
+
 router.get("/matters", async (req, res): Promise<void> => {
   const query = ListMattersQueryParams.safeParse(req.query);
   if (!query.success) {
@@ -48,8 +116,8 @@ router.get("/matters", async (req, res): Promise<void> => {
     return;
   }
   const conditions = [];
-  if (query.data.stage) conditions.push(eq(mattersTable.stage, query.data.stage));
-  if (query.data.status) conditions.push(eq(mattersTable.status, query.data.status));
+  if (query.data.stage)    conditions.push(eq(mattersTable.stage, query.data.stage));
+  if (query.data.status)   conditions.push(eq(mattersTable.status, query.data.status));
   if (query.data.clientId) conditions.push(eq(mattersTable.clientId, query.data.clientId));
 
   const matters = conditions.length
@@ -57,13 +125,13 @@ router.get("/matters", async (req, res): Promise<void> => {
     : await db.select().from(mattersTable).orderBy(mattersTable.createdAt);
 
   const clients = await db.select().from(clientsTable);
-  const team = await db.select().from(teamMembersTable);
+  const team    = await db.select().from(teamMembersTable);
   const clientMap = new Map(clients.map((c) => [c.id, c.name]));
-  const teamMap = new Map(team.map((t) => [t.id, t.name]));
+  const teamMap   = new Map(team.map((t) => [t.id, t.name]));
 
   const enriched = matters.map((m) => ({
     ...m,
-    clientName: clientMap.get(m.clientId) ?? null,
+    clientName:      clientMap.get(m.clientId) ?? null,
     leadAttorneyName: m.leadAttorneyId ? (teamMap.get(m.leadAttorneyId) ?? null) : null,
   }));
   res.json(ListMattersResponse.parse(enriched));
@@ -75,17 +143,19 @@ router.post("/matters", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
+  const category = parsed.data.matterCategory ?? "mining";
   const [matter] = await db.insert(mattersTable).values({
     ...parsed.data,
-    stage: parsed.data.stage ?? "intake",
-    status: parsed.data.status ?? "active",
+    matterCategory: category,
+    stage:    parsed.data.stage    ?? "intake",
+    status:   parsed.data.status   ?? "active",
     priority: parsed.data.priority ?? "medium",
     openedAt: parsed.data.openedAt ?? new Date().toISOString().split("T")[0],
   }).returning();
-  // Log activity
+
   await db.insert(activityLogsTable).values({
-    matterId: matter.id,
-    action: "stage_advanced",
+    matterId:    matter.id,
+    action:      "stage_advanced",
     description: `Matter created and moved to Intake stage`,
     performedBy: "System",
   });
@@ -162,15 +232,18 @@ router.post("/matters/:id/advance-stage", async (req, res): Promise<void> => {
     res.status(404).json({ error: "Matter not found" });
     return;
   }
-  const currentIdx = STAGES.indexOf(matter.stage);
-  if (currentIdx === -1 || currentIdx >= STAGES.length - 1) {
+
+  const stages = getStages(matter.matterCategory ?? "mining");
+  const currentIdx = stages.indexOf(matter.stage);
+  if (currentIdx === -1 || currentIdx >= stages.length - 1) {
     res.status(400).json({ error: "Matter is already at the final stage" });
     return;
   }
-  const nextStage = STAGES[currentIdx + 1];
+
+  const nextStage = stages[currentIdx + 1];
   const updateData: Partial<typeof mattersTable.$inferSelect> = { stage: nextStage };
   if (nextStage === "closed") {
-    updateData.status = "closed";
+    updateData.status   = "closed";
     updateData.closedAt = new Date();
   }
   const [updated] = await db
@@ -179,22 +252,13 @@ router.post("/matters/:id/advance-stage", async (req, res): Promise<void> => {
     .where(eq(mattersTable.id, params.data.id))
     .returning();
 
-  // Log activity
-  const stageLabels: Record<string, string> = {
-    intake: "Intake",
-    due_diligence: "Due Diligence",
-    engagement: "Engagement",
-    regulatory_filing: "Regulatory Filing",
-    approval_tracking: "Approval Tracking",
-    fulfilment: "Fulfilment",
-    closed: "Closed",
-  };
+  const label = STAGE_LABELS[nextStage] ?? nextStage;
   await db.insert(activityLogsTable).values({
-    matterId: params.data.id,
-    action: "stage_advanced",
+    matterId:    params.data.id,
+    action:      "stage_advanced",
     description: body.data.notes
-      ? `Advanced to ${stageLabels[nextStage] ?? nextStage}: ${body.data.notes}`
-      : `Advanced to ${stageLabels[nextStage] ?? nextStage}`,
+      ? `Advanced to ${label}: ${body.data.notes}`
+      : `Advanced to ${label}`,
     performedBy: "System",
   });
 

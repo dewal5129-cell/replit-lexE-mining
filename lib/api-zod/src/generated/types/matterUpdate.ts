@@ -10,12 +10,21 @@ export interface MatterUpdate {
   /** @minLength 1 */
   title?: string;
   description?: string;
+  matterCategory?: string;
   matterType?: string;
   mineralType?: string;
   licenseType?: string;
   state?: string;
   localGovernment?: string;
   coordinateArea?: string;
+  claimantName?: string;
+  respondentName?: string;
+  disputeValue?: string;
+  disputeCurrency?: string;
+  seat?: string;
+  governingLaw?: string;
+  adrInstitution?: string;
+  adrRules?: string;
   stage?: string;
   status?: string;
   leadAttorneyId?: number;

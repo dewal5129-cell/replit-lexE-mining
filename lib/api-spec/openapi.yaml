@@ -833,20 +833,32 @@ components:
     # ── MATTER ──────────────────────────────────────────────────────
     Matter:
       type: object
-      required: [id, clientId, title, stage, status, matterType, mineralType, licenseType, createdAt]
+      required: [id, clientId, title, stage, status, matterCategory, matterType, createdAt]
       properties:
         id:                { type: integer }
         clientId:          { type: integer }
         clientName:        { type: ["string", "null"] }
         title:             { type: string }
         description:       { type: ["string", "null"] }
-        matterType:        { type: string }   # licensing | compliance | litigation | advisory | title_registration
-        mineralType:       { type: string }   # gold | coal | limestone | bitumen | iron_ore | tin | columbite | lead_zinc | other
-        licenseType:       { type: string }   # reconnaissance_permit | exploration_license | mining_lease | quarry_lease | small_scale_mining_lease | water_use_permit
+        matterCategory:    { type: string }   # mining | mediation | arbitration | general
+        matterType:        { type: string }   # licensing | compliance | litigation | advisory | title_registration | mediation | arbitration
+        # Mining-specific (null for ADR matters)
+        mineralType:       { type: ["string", "null"] }   # gold | coal | limestone | bitumen | iron_ore | tin | columbite | lead_zinc | other
+        licenseType:       { type: ["string", "null"] }   # reconnaissance_permit | exploration_license | mining_lease | quarry_lease | small_scale_mining_lease | water_use_permit
         state:             { type: ["string", "null"] }
         localGovernment:   { type: ["string", "null"] }
         coordinateArea:    { type: ["string", "null"] }
-        stage:             { type: string }   # intake | due_diligence | engagement | regulatory_filing | approval_tracking | fulfilment | closed
+        # ADR-specific (null for mining matters)
+        claimantName:      { type: ["string", "null"] }
+        respondentName:    { type: ["string", "null"] }
+        disputeValue:      { type: ["string", "null"] }   # decimal string
+        disputeCurrency:   { type: ["string", "null"] }   # NGN | USD | GBP | EUR
+        seat:              { type: ["string", "null"] }   # e.g. Lagos, London, Abuja
+        governingLaw:      { type: ["string", "null"] }   # e.g. Nigerian Law
+        adrInstitution:    { type: ["string", "null"] }   # ICAMA | LCA | ICC | LCIA | NCIA | ad_hoc
+        adrRules:          { type: ["string", "null"] }   # e.g. ICAMA Rules 2020, UNCITRAL, ICC Rules
+        # Workflow
+        stage:             { type: string }   # mining: intake|due_diligence|engagement|regulatory_filing|approval_tracking|fulfilment|closed  mediation: intake|conflict_check|appointment|pre_mediation|session|settlement|fulfilment|closed  arbitration: intake|conflict_check|appointment|pleadings|hearing|award|enforcement|closed
         status:            { type: string }   # active | on_hold | closed | cancelled
         leadAttorneyId:    { type: ["integer", "null"] }
         leadAttorneyName:  { type: ["string", "null"] }
@@ -858,17 +870,29 @@ components:
 
     MatterInput:
       type: object
-      required: [clientId, title, matterType, mineralType, licenseType]
+      required: [clientId, title, matterCategory, matterType]
       properties:
         clientId:          { type: integer }
         title:             { type: string, minLength: 1 }
         description:       { type: string }
+        matterCategory:    { type: string }
         matterType:        { type: string }
+        # Mining fields (optional)
         mineralType:       { type: string }
         licenseType:       { type: string }
         state:             { type: string }
         localGovernment:   { type: string }
         coordinateArea:    { type: string }
+        # ADR fields (optional)
+        claimantName:      { type: string }
+        respondentName:    { type: string }
+        disputeValue:      { type: string }
+        disputeCurrency:   { type: string }
+        seat:              { type: string }
+        governingLaw:      { type: string }
+        adrInstitution:    { type: string }
+        adrRules:          { type: string }
+        # Common
         stage:             { type: string }
         status:            { type: string }
         leadAttorneyId:    { type: integer }
@@ -881,12 +905,21 @@ components:
       properties:
         title:             { type: string, minLength: 1 }
         description:       { type: string }
+        matterCategory:    { type: string }
         matterType:        { type: string }
         mineralType:       { type: string }
         licenseType:       { type: string }
         state:             { type: string }
         localGovernment:   { type: string }
         coordinateArea:    { type: string }
+        claimantName:      { type: string }
+        respondentName:    { type: string }
+        disputeValue:      { type: string }
+        disputeCurrency:   { type: string }
+        seat:              { type: string }
+        governingLaw:      { type: string }
+        adrInstitution:    { type: string }
+        adrRules:          { type: string }
         stage:             { type: string }
         status:            { type: string }
         leadAttorneyId:    { type: integer }

@@ -14,15 +14,34 @@ export interface Matter {
   title: string;
   /** @nullable */
   description?: string | null;
+  matterCategory: string;
   matterType: string;
-  mineralType: string;
-  licenseType: string;
+  /** @nullable */
+  mineralType?: string | null;
+  /** @nullable */
+  licenseType?: string | null;
   /** @nullable */
   state?: string | null;
   /** @nullable */
   localGovernment?: string | null;
   /** @nullable */
   coordinateArea?: string | null;
+  /** @nullable */
+  claimantName?: string | null;
+  /** @nullable */
+  respondentName?: string | null;
+  /** @nullable */
+  disputeValue?: string | null;
+  /** @nullable */
+  disputeCurrency?: string | null;
+  /** @nullable */
+  seat?: string | null;
+  /** @nullable */
+  governingLaw?: string | null;
+  /** @nullable */
+  adrInstitution?: string | null;
+  /** @nullable */
+  adrRules?: string | null;
   stage: string;
   status: string;
   /** @nullable */

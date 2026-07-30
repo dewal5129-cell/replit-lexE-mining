@@ -1,0 +1,3 @@
+- [ADR workflow stages](adr-workflow-stages.md) — matter_category drives 3 distinct stage sequences; advance-stage is category-aware in the API
+- [Codegen zod.int() fix](codegen-fix.md) — Orval 8.23 generates zod.int() which breaks Zod v3; sed patch in lib/api-spec/package.json fixes it post-codegen
+- [Firm identity](firm-identity.md) — Principal Partner is Barr. 'Wale Oladejo (CertMed, CertArb); address is 44 Allen Avenue, Ikeja Lagos Nigeria
