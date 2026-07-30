@@ -1,0 +1,91 @@
+import { Link, useLocation } from "wouter";
+import { 
+  Briefcase, 
+  Users, 
+  LayoutDashboard, 
+  Scale, 
+  FileText,
+  UserCircle,
+  Building,
+  Gavel,
+  ShieldAlert,
+  Pickaxe,
+  Building2,
+  FolderOpen
+} from "lucide-react";
+
+export function Sidebar() {
+  const [location] = useLocation();
+
+  const isCurrent = (path: string) => {
+    if (path === "/" && location !== "/") return false;
+    if (path !== "/" && location.startsWith(path)) return true;
+    return false;
+  };
+
+  const menu = [
+    { name: "Dashboard", icon: LayoutDashboard, path: "/" },
+    { name: "Matters", icon: Briefcase, path: "/matters" },
+    { name: "Clients", icon: Users, path: "/clients" },
+    { name: "Team Directory", icon: UserCircle, path: "/team" },
+  ];
+
+  return (
+    <aside className="fixed top-0 left-0 w-64 h-screen bg-sidebar text-sidebar-foreground border-r border-sidebar-border hidden md:flex flex-col z-10">
+      <div className="h-16 flex items-center px-6 border-b border-sidebar-border">
+        <Link href="/" className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded bg-sidebar-primary flex items-center justify-center text-sidebar-primary-foreground font-serif font-bold text-lg">
+            LE
+          </div>
+          <span className="font-serif font-semibold text-lg tracking-wide uppercase">Lex Eden</span>
+        </Link>
+      </div>
+
+      <div className="flex-1 overflow-y-auto py-6 px-4">
+        <div className="space-y-1">
+          {menu.map((item) => (
+            <Link 
+              key={item.path} 
+              href={item.path}
+              className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors text-sm font-medium ${
+                isCurrent(item.path) 
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground" 
+                  : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+              }`}
+            >
+              <item.icon className="w-4 h-4" />
+              {item.name}
+            </Link>
+          ))}
+        </div>
+
+        <div className="mt-8 pt-6 border-t border-sidebar-border">
+          <h4 className="px-3 text-xs font-semibold text-sidebar-foreground/50 uppercase tracking-wider mb-2">Practice Areas</h4>
+          <div className="space-y-1">
+            <div className="flex items-center gap-3 px-3 py-2 text-sm text-sidebar-foreground/60 font-medium">
+              <Pickaxe className="w-4 h-4" /> Mining & Solid Minerals
+            </div>
+            <div className="flex items-center gap-3 px-3 py-2 text-sm text-sidebar-foreground/60 font-medium">
+              <ShieldAlert className="w-4 h-4" /> Regulatory Compliance
+            </div>
+            <div className="flex items-center gap-3 px-3 py-2 text-sm text-sidebar-foreground/60 font-medium">
+              <Gavel className="w-4 h-4" /> Dispute Resolution
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="p-4 border-t border-sidebar-border">
+        <div className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-sidebar-accent/50 cursor-pointer">
+          <div className="w-8 h-8 rounded-full bg-sidebar-primary/20 flex items-center justify-center text-sidebar-primary text-xs font-bold">
+            OA
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium truncate">Olumide Adebayo</p>
+            <p className="text-xs text-sidebar-foreground/50 truncate">Managing Partner</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
