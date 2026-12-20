@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { datesToStrings } from "../lib/dates";
 import { eq } from "drizzle-orm";
 import { db, tasksTable, teamMembersTable, activityLogsTable } from "@workspace/db";
 import {
@@ -43,7 +44,7 @@ router.post("/matters/:id/tasks", async (req, res): Promise<void> => {
     return;
   }
   const [task] = await db.insert(tasksTable).values({
-    ...parsed.data,
+    ...datesToStrings(parsed.data),
     matterId: params.data.id,
     status: parsed.data.status ?? "pending",
     priority: parsed.data.priority ?? "medium",

@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { datesToStrings } from "../lib/dates";
 import { eq } from "drizzle-orm";
 import { db, milestonesTable, activityLogsTable } from "@workspace/db";
 import {
@@ -37,7 +38,7 @@ router.post("/matters/:id/milestones", async (req, res): Promise<void> => {
     return;
   }
   const [milestone] = await db.insert(milestonesTable).values({
-    ...parsed.data,
+    ...datesToStrings(parsed.data),
     matterId: params.data.id,
     status: parsed.data.status ?? "pending",
   }).returning();

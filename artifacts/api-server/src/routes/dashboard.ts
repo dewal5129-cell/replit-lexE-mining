@@ -65,14 +65,16 @@ router.get("/dashboard/summary", async (_req, res): Promise<void> => {
   // Mineral type breakdown
   const mineralCounts: Record<string, number> = {};
   for (const m of matters) {
-    mineralCounts[m.mineralType] = (mineralCounts[m.mineralType] ?? 0) + 1;
+    const mineral = m.mineralType ?? "Unspecified";
+    mineralCounts[mineral] = (mineralCounts[mineral] ?? 0) + 1;
   }
   const mattersByMineralType = Object.entries(mineralCounts).map(([label, count]) => ({ label, count }));
 
   // License type breakdown
   const licenseCounts: Record<string, number> = {};
   for (const m of matters) {
-    licenseCounts[m.licenseType] = (licenseCounts[m.licenseType] ?? 0) + 1;
+    const license = m.licenseType ?? "Unspecified";
+    licenseCounts[license] = (licenseCounts[license] ?? 0) + 1;
   }
   const mattersByLicenseType = Object.entries(licenseCounts).map(([label, count]) => ({ label, count }));
 
