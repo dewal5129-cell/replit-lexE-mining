@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { datesToStrings } from "../lib/dates";
 import { eq, and } from "drizzle-orm";
 import { db, mattersTable, clientsTable, teamMembersTable, activityLogsTable } from "@workspace/db";
 import {
@@ -145,12 +146,12 @@ router.post("/matters", async (req, res): Promise<void> => {
   }
   const category = parsed.data.matterCategory ?? "mining";
   const [matter] = await db.insert(mattersTable).values({
-    ...parsed.data,
+    ...datesToStrings(parsed.data),
     matterCategory: category,
     stage:    parsed.data.stage    ?? "intake",
     status:   parsed.data.status   ?? "active",
     priority: parsed.data.priority ?? "medium",
-    openedAt: parsed.data.openedAt ?? new Date().toISOString().split("T")[0],
+    openedAt: datesToStrings(parsed.data).openedAt ?? new Date().toISOString().split("T")[0],
   }).returning();
 
   await db.insert(activityLogsTable).values({
@@ -191,7 +192,7 @@ router.patch("/matters/:id", async (req, res): Promise<void> => {
   }
   const [matter] = await db
     .update(mattersTable)
-    .set(parsed.data)
+    .set(datesToStrings(parsed.data))
     .where(eq(mattersTable.id, params.data.id))
     .returning();
   if (!matter) {

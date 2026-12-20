@@ -160,7 +160,7 @@ export default function NewMatter() {
     }
 
     createMatter.mutate(
-      { data: payload as Parameters<typeof createMatter.mutate>[0]["data"] },
+      { data: payload as unknown as Parameters<typeof createMatter.mutate>[0]["data"] },
       {
         onSuccess: (matter) => {
           toast({

@@ -132,7 +132,7 @@ export default function ClientDetail() {
                           <Badge variant="outline" className="text-[10px] uppercase font-semibold">{matter.stage.replace(/_/g, ' ')}</Badge>
                           <span className="text-xs text-muted-foreground">{matter.matterType.replace('_', ' ')}</span>
                           <span className="text-slate-300 text-xs">•</span>
-                          <span className="text-xs text-muted-foreground capitalize">{matter.mineralType.replace('_', ' ')}</span>
+                          <span className="text-xs text-muted-foreground capitalize">{matter.mineralType?.replace('_', ' ')}</span>
                         </div>
                       </div>
                       <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-primary transition-colors" />

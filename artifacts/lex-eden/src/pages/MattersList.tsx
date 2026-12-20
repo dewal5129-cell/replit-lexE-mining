@@ -173,10 +173,10 @@ export default function MattersList() {
                           {matter.priority === 'high' && <Badge variant="outline" className="text-[10px] uppercase text-orange-600 border-orange-200 bg-orange-50">High</Badge>}
                         </div>
                         <div className="text-xs text-muted-foreground flex items-center gap-2">
-                          <span className="capitalize">{matter.mineralType.replace('_', ' ')}</span>
+                          <span className="capitalize">{matter.mineralType?.replace('_', ' ')}</span>
                           <span className="text-slate-300">•</span>
-                          <span className="truncate max-w-[120px]" title={matter.licenseType.replace(/_/g, ' ')}>
-                            {matter.licenseType.replace(/_/g, ' ')}
+                          <span className="truncate max-w-[120px]" title={matter.licenseType?.replace(/_/g, ' ')}>
+                            {matter.licenseType?.replace(/_/g, ' ')}
                           </span>
                         </div>
                       </div>

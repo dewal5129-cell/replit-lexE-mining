@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { datesToStrings } from "../lib/dates";
 import { eq } from "drizzle-orm";
 import { db, regulatoryFilingsTable, activityLogsTable } from "@workspace/db";
 import {
@@ -41,7 +42,7 @@ router.post("/matters/:id/filings", async (req, res): Promise<void> => {
     return;
   }
   const [filing] = await db.insert(regulatoryFilingsTable).values({
-    ...parsed.data,
+    ...datesToStrings(parsed.data),
     matterId: params.data.id,
     status: parsed.data.status ?? "draft",
   }).returning();
@@ -67,7 +68,7 @@ router.patch("/filings/:id", async (req, res): Promise<void> => {
   }
   const [filing] = await db
     .update(regulatoryFilingsTable)
-    .set(parsed.data)
+    .set(datesToStrings(parsed.data))
     .where(eq(regulatoryFilingsTable.id, params.data.id))
     .returning();
   if (!filing) {
