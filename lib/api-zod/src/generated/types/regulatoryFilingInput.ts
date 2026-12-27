@@ -10,8 +10,10 @@ export interface RegulatoryFilingInput {
   filingType: string;
   agency: string;
   referenceNumber?: string;
-  filedAt?: Date;
-  expectedResponseDate?: Date;
+  /** @nullable */
+  filedAt?: Date | null;
+  /** @nullable */
+  expectedResponseDate?: Date | null;
   status?: string;
   notes?: string;
 }

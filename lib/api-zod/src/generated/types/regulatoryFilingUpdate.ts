@@ -10,9 +10,12 @@ export interface RegulatoryFilingUpdate {
   filingType?: string;
   agency?: string;
   referenceNumber?: string;
-  filedAt?: Date;
-  expectedResponseDate?: Date;
-  receivedAt?: Date;
+  /** @nullable */
+  filedAt?: Date | null;
+  /** @nullable */
+  expectedResponseDate?: Date | null;
+  /** @nullable */
+  receivedAt?: Date | null;
   status?: string;
   notes?: string;
 }

@@ -127,7 +127,8 @@ export interface MatterInput {
   leadAttorneyId?: number;
   priority?: string;
   openedAt?: string;
-  expectedCloseDate?: string;
+  /** @nullable */
+  expectedCloseDate?: string | null;
 }
 
 export interface MatterUpdate {
@@ -154,7 +155,8 @@ export interface MatterUpdate {
   leadAttorneyId?: number;
   priority?: string;
   openedAt?: string;
-  expectedCloseDate?: string;
+  /** @nullable */
+  expectedCloseDate?: string | null;
 }
 
 export interface StageAdvanceInput {
@@ -187,7 +189,8 @@ export interface TaskInput {
   status?: string;
   priority?: string;
   assigneeId?: number;
-  dueDate?: string;
+  /** @nullable */
+  dueDate?: string | null;
 }
 
 export interface TaskUpdate {
@@ -197,8 +200,10 @@ export interface TaskUpdate {
   status?: string;
   priority?: string;
   assigneeId?: number;
-  dueDate?: string;
-  completedAt?: string;
+  /** @nullable */
+  dueDate?: string | null;
+  /** @nullable */
+  completedAt?: string | null;
 }
 
 export interface RegulatoryFiling {
@@ -224,8 +229,10 @@ export interface RegulatoryFilingInput {
   filingType: string;
   agency: string;
   referenceNumber?: string;
-  filedAt?: string;
-  expectedResponseDate?: string;
+  /** @nullable */
+  filedAt?: string | null;
+  /** @nullable */
+  expectedResponseDate?: string | null;
   status?: string;
   notes?: string;
 }
@@ -234,9 +241,12 @@ export interface RegulatoryFilingUpdate {
   filingType?: string;
   agency?: string;
   referenceNumber?: string;
-  filedAt?: string;
-  expectedResponseDate?: string;
-  receivedAt?: string;
+  /** @nullable */
+  filedAt?: string | null;
+  /** @nullable */
+  expectedResponseDate?: string | null;
+  /** @nullable */
+  receivedAt?: string | null;
   status?: string;
   notes?: string;
 }
@@ -315,7 +325,8 @@ export interface MilestoneInput {
   /** @minLength 1 */
   title: string;
   description?: string;
-  dueDate?: string;
+  /** @nullable */
+  dueDate?: string | null;
   status?: string;
 }
 
@@ -323,8 +334,10 @@ export interface MilestoneUpdate {
   /** @minLength 1 */
   title?: string;
   description?: string;
-  dueDate?: string;
-  completedAt?: string;
+  /** @nullable */
+  dueDate?: string | null;
+  /** @nullable */
+  completedAt?: string | null;
   status?: string;
 }
 

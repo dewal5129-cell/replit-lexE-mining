@@ -10,7 +10,9 @@ export interface MilestoneUpdate {
   /** @minLength 1 */
   title?: string;
   description?: string;
-  dueDate?: Date;
-  completedAt?: Date;
+  /** @nullable */
+  dueDate?: Date | null;
+  /** @nullable */
+  completedAt?: Date | null;
   status?: string;
 }

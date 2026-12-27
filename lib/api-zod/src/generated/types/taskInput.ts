@@ -13,5 +13,6 @@ export interface TaskInput {
   status?: string;
   priority?: string;
   assigneeId?: number;
-  dueDate?: Date;
+  /** @nullable */
+  dueDate?: Date | null;
 }

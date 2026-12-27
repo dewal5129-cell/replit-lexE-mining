@@ -10,6 +10,7 @@ export interface MilestoneInput {
   /** @minLength 1 */
   title: string;
   description?: string;
-  dueDate?: Date;
+  /** @nullable */
+  dueDate?: Date | null;
   status?: string;
 }

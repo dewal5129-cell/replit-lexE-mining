@@ -98,6 +98,10 @@ const STAGE_LABELS: Record<string, string> = {
 
 const router: IRouter = Router();
 
+// Every matter has an opening date. The generated schema coerces null to
+// 1 January 1970, so null has to be rejected before the body is parsed.
+const OPENED_AT_NULL_ERROR = "openedAt cannot be null; leave it out instead";
+
 async function enrichMatter(matter: typeof mattersTable.$inferSelect) {
   const [client] = await db.select().from(clientsTable).where(eq(clientsTable.id, matter.clientId));
   let leadAttorneyName: string | null = null;
@@ -139,6 +143,10 @@ router.get("/matters", async (req, res): Promise<void> => {
 });
 
 router.post("/matters", async (req, res): Promise<void> => {
+  if (req.body?.openedAt === null) {
+    res.status(400).json({ error: OPENED_AT_NULL_ERROR });
+    return;
+  }
   const parsed = CreateMatterBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -183,6 +191,10 @@ router.patch("/matters/:id", async (req, res): Promise<void> => {
   const params = UpdateMatterParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
+    return;
+  }
+  if (req.body?.openedAt === null) {
+    res.status(400).json({ error: OPENED_AT_NULL_ERROR });
     return;
   }
   const parsed = UpdateMatterBody.safeParse(req.body);

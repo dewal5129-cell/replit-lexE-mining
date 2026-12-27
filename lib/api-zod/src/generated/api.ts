@@ -246,7 +246,7 @@ export const CreateMatterBody = zod.object({
   "leadAttorneyId": zod.number().int().optional(),
   "priority": zod.string().optional(),
   "openedAt": zod.coerce.date().optional(),
-  "expectedCloseDate": zod.coerce.date().optional()
+  "expectedCloseDate": zod.coerce.date().nullish()
 })
 
 export const CreateMatterResponse = zod.object({
@@ -355,7 +355,7 @@ export const UpdateMatterBody = zod.object({
   "leadAttorneyId": zod.number().int().optional(),
   "priority": zod.string().optional(),
   "openedAt": zod.coerce.date().optional(),
-  "expectedCloseDate": zod.coerce.date().optional()
+  "expectedCloseDate": zod.coerce.date().nullish()
 })
 
 export const UpdateMatterResponse = zod.object({
@@ -503,7 +503,7 @@ export const CreateTaskBody = zod.object({
   "status": zod.string().optional(),
   "priority": zod.string().optional(),
   "assigneeId": zod.number().int().optional(),
-  "dueDate": zod.coerce.date().optional()
+  "dueDate": zod.coerce.date().nullish()
 })
 
 export const CreateTaskResponse = zod.object({
@@ -537,8 +537,8 @@ export const UpdateTaskBody = zod.object({
   "status": zod.string().optional(),
   "priority": zod.string().optional(),
   "assigneeId": zod.number().int().optional(),
-  "dueDate": zod.coerce.date().optional(),
-  "completedAt": zod.coerce.date().optional()
+  "dueDate": zod.coerce.date().nullish(),
+  "completedAt": zod.coerce.date().nullish()
 })
 
 export const UpdateTaskResponse = zod.object({
@@ -600,8 +600,8 @@ export const CreateFilingBody = zod.object({
   "filingType": zod.string(),
   "agency": zod.string(),
   "referenceNumber": zod.string().optional(),
-  "filedAt": zod.coerce.date().optional(),
-  "expectedResponseDate": zod.coerce.date().optional(),
+  "filedAt": zod.coerce.date().nullish(),
+  "expectedResponseDate": zod.coerce.date().nullish(),
   "status": zod.string().optional(),
   "notes": zod.string().optional()
 })
@@ -632,9 +632,9 @@ export const UpdateFilingBody = zod.object({
   "filingType": zod.string().optional(),
   "agency": zod.string().optional(),
   "referenceNumber": zod.string().optional(),
-  "filedAt": zod.coerce.date().optional(),
-  "expectedResponseDate": zod.coerce.date().optional(),
-  "receivedAt": zod.coerce.date().optional(),
+  "filedAt": zod.coerce.date().nullish(),
+  "expectedResponseDate": zod.coerce.date().nullish(),
+  "receivedAt": zod.coerce.date().nullish(),
   "status": zod.string().optional(),
   "notes": zod.string().optional()
 })
@@ -841,7 +841,7 @@ export const CreateMilestoneParams = zod.object({
 export const CreateMilestoneBody = zod.object({
   "title": zod.string().min(1),
   "description": zod.string().optional(),
-  "dueDate": zod.coerce.date().optional(),
+  "dueDate": zod.coerce.date().nullish(),
   "status": zod.string().optional()
 })
 
@@ -870,8 +870,8 @@ export const UpdateMilestoneParams = zod.object({
 export const UpdateMilestoneBody = zod.object({
   "title": zod.string().min(1).optional(),
   "description": zod.string().optional(),
-  "dueDate": zod.coerce.date().optional(),
-  "completedAt": zod.coerce.date().optional(),
+  "dueDate": zod.coerce.date().nullish(),
+  "completedAt": zod.coerce.date().nullish(),
   "status": zod.string().optional()
 })
 

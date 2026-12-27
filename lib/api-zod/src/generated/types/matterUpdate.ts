@@ -30,5 +30,6 @@ export interface MatterUpdate {
   leadAttorneyId?: number;
   priority?: string;
   openedAt?: Date;
-  expectedCloseDate?: Date;
+  /** @nullable */
+  expectedCloseDate?: Date | null;
 }

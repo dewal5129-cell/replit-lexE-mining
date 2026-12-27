@@ -31,5 +31,6 @@ export interface MatterInput {
   leadAttorneyId?: number;
   priority?: string;
   openedAt?: Date;
-  expectedCloseDate?: Date;
+  /** @nullable */
+  expectedCloseDate?: Date | null;
 }

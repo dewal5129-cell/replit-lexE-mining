@@ -898,7 +898,7 @@ components:
         leadAttorneyId:    { type: integer }
         priority:          { type: string }
         openedAt:          { type: string, format: date }
-        expectedCloseDate: { type: string, format: date }
+        expectedCloseDate: { type: ["string", "null"], format: date }
 
     MatterUpdate:
       type: object
@@ -925,7 +925,7 @@ components:
         leadAttorneyId:    { type: integer }
         priority:          { type: string }
         openedAt:          { type: string, format: date }
-        expectedCloseDate: { type: string, format: date }
+        expectedCloseDate: { type: ["string", "null"], format: date }
 
     StageAdvanceInput:
       type: object
@@ -958,7 +958,7 @@ components:
         status:      { type: string }
         priority:    { type: string }
         assigneeId:  { type: integer }
-        dueDate:     { type: string, format: date }
+        dueDate:     { type: ["string", "null"], format: date }
 
     TaskUpdate:
       type: object
@@ -968,8 +968,8 @@ components:
         status:      { type: string }
         priority:    { type: string }
         assigneeId:  { type: integer }
-        dueDate:     { type: string, format: date }
-        completedAt: { type: string, format: date-time }
+        dueDate:     { type: ["string", "null"], format: date }
+        completedAt: { type: ["string", "null"], format: date-time }
 
     # ── REGULATORY FILING ────────────────────────────────────────────
     RegulatoryFiling:
@@ -995,8 +995,8 @@ components:
         filingType:           { type: string }
         agency:               { type: string }
         referenceNumber:      { type: string }
-        filedAt:              { type: string, format: date }
-        expectedResponseDate: { type: string, format: date }
+        filedAt:              { type: ["string", "null"], format: date }
+        expectedResponseDate: { type: ["string", "null"], format: date }
         status:               { type: string }
         notes:                { type: string }
 
@@ -1006,9 +1006,9 @@ components:
         filingType:           { type: string }
         agency:               { type: string }
         referenceNumber:      { type: string }
-        filedAt:              { type: string, format: date }
-        expectedResponseDate: { type: string, format: date }
-        receivedAt:           { type: string, format: date }
+        filedAt:              { type: ["string", "null"], format: date }
+        expectedResponseDate: { type: ["string", "null"], format: date }
+        receivedAt:           { type: ["string", "null"], format: date }
         status:               { type: string }
         notes:                { type: string }
 
@@ -1091,7 +1091,7 @@ components:
       properties:
         title:       { type: string, minLength: 1 }
         description: { type: string }
-        dueDate:     { type: string, format: date }
+        dueDate:     { type: ["string", "null"], format: date }
         status:      { type: string }
 
     MilestoneUpdate:
@@ -1099,8 +1099,8 @@ components:
       properties:
         title:       { type: string, minLength: 1 }
         description: { type: string }
-        dueDate:     { type: string, format: date }
-        completedAt: { type: string, format: date-time }
+        dueDate:     { type: ["string", "null"], format: date }
+        completedAt: { type: ["string", "null"], format: date-time }
         status:      { type: string }
 
     # ── ACTIVITY LOG ────────────────────────────────────────────────

@@ -13,6 +13,8 @@ export interface TaskUpdate {
   status?: string;
   priority?: string;
   assigneeId?: number;
-  dueDate?: Date;
-  completedAt?: Date;
+  /** @nullable */
+  dueDate?: Date | null;
+  /** @nullable */
+  completedAt?: Date | null;
 }

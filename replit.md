@@ -8,6 +8,7 @@ A full-stack practice management system for Lex Eden Solicitors, a Nigerian law 
 - `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
+- `pnpm --filter @workspace/api-server run test` — run the API tests against `DATABASE_URL` (use a throwaway database with the schema pushed)
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
@@ -64,6 +65,7 @@ _Populate as you build — explicit user instructions worth remembering across s
 - The codegen sed patch is in `lib/api-spec/package.json` — do not remove it or `zod.int()` errors will return
 - Do not run `pnpm dev` at workspace root — use individual artifact workflows
 - The `mattersTable.openedAt` is a `date` column (string mode, `YYYY-MM-DD`) — pass strings, not Date objects
+- Sending `null` clears optional dates; `openedAt` is required, so `null` is rejected with a 400
 
 ## Pointers
 
