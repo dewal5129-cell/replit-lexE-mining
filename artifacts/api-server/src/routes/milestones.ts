@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { currentUser } from "../middlewares/auth";
 import { datesToStrings } from "../lib/dates";
 import { eq } from "drizzle-orm";
 import { db, milestonesTable, activityLogsTable } from "@workspace/db";
@@ -74,7 +75,7 @@ router.patch("/milestones/:id", async (req, res): Promise<void> => {
       matterId: milestone.matterId,
       action: "milestone_achieved",
       description: `Milestone achieved: ${milestone.title}`,
-      performedBy: "System",
+      performedBy: currentUser(res).name,
     });
   }
   res.json(UpdateMilestoneResponse.parse(milestone));

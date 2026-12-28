@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { currentUser } from "../middlewares/auth";
 import { eq } from "drizzle-orm";
 import { db, documentsTable, activityLogsTable } from "@workspace/db";
 import {
@@ -41,7 +42,7 @@ router.post("/matters/:id/documents", async (req, res): Promise<void> => {
     matterId: params.data.id,
     action: "document_added",
     description: `Document added: ${doc.name}`,
-    performedBy: parsed.data.uploadedBy ?? "System",
+    performedBy: currentUser(res).name,
   });
   res.status(201).json(CreateDocumentResponse.parse(doc));
 });

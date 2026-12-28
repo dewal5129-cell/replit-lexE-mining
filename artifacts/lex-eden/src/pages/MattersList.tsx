@@ -1,5 +1,5 @@
 import { useListMatters, useListClients, useListTeamMembers } from "@workspace/api-client-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { format } from "date-fns";
 import { Plus, Search, Filter, Briefcase, ChevronRight, FileSignature, Landmark, FileText, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import {
 import { useState } from "react";
 
 export default function MattersList() {
+  const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const [stageFilter, setStageFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
@@ -148,7 +149,7 @@ export default function MattersList() {
                 </tr>
               ) : (
                 filteredMatters?.map((matter) => (
-                  <tr key={matter.id} className="hover:bg-slate-50/50 transition-colors group relative cursor-pointer" onClick={() => window.location.href = `/matters/${matter.id}`}>
+                  <tr key={matter.id} className="hover:bg-slate-50/50 transition-colors group relative cursor-pointer" onClick={() => setLocation(`/matters/${matter.id}`)}>
                     <td className="px-6 py-4">
                       <div>
                         <Link href={`/matters/${matter.id}`} className="font-semibold text-foreground hover:text-primary transition-colors block mb-1">

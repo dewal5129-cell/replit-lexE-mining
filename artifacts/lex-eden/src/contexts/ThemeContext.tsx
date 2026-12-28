@@ -15,8 +15,10 @@ const ThemeContext = createContext<ThemeContextValue>({
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("lex-eden-theme") as Theme | null;
-      if (stored === "dark" || stored === "light") return stored;
+      try {
+        const stored = localStorage.getItem("lex-eden-theme");
+        if (stored === "dark" || stored === "light") return stored;
+      } catch {}
       // Respect system preference on first visit
       if (window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
     }
@@ -30,7 +32,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } else {
       root.classList.remove("dark");
     }
-    localStorage.setItem("lex-eden-theme", theme);
+    try {
+      localStorage.setItem("lex-eden-theme", theme);
+    } catch {}
   }, [theme]);
 
   const toggleTheme = () => setTheme((t) => (t === "light" ? "dark" : "light"));

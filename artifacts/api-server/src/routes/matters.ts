@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { currentUser } from "../middlewares/auth";
 import { datesToStrings } from "../lib/dates";
 import { eq, and } from "drizzle-orm";
 import { db, mattersTable, clientsTable, teamMembersTable, activityLogsTable } from "@workspace/db";
@@ -166,7 +167,7 @@ router.post("/matters", async (req, res): Promise<void> => {
     matterId:    matter.id,
     action:      "stage_advanced",
     description: `Matter created and moved to Intake stage`,
-    performedBy: "System",
+    performedBy: currentUser(res).name,
   });
   const enriched = await enrichMatter(matter);
   res.status(201).json(CreateMatterResponse.parse(enriched));
@@ -272,7 +273,7 @@ router.post("/matters/:id/advance-stage", async (req, res): Promise<void> => {
     description: body.data.notes
       ? `Advanced to ${label}: ${body.data.notes}`
       : `Advanced to ${label}`,
-    performedBy: "System",
+    performedBy: currentUser(res).name,
   });
 
   const enriched = await enrichMatter(updated);

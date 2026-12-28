@@ -1,7 +1,9 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ThemeProvider } from '@/contexts/ThemeContext';
+import { AuthProvider, SIGNED_OUT_EVENT } from '@/contexts/AuthContext';
+import { useHashLocation } from '@/lib/hash-location';
 import NotFound from '@/pages/not-found';
 import { Route, Switch, Router as WouterRouter } from 'wouter';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -14,8 +16,20 @@ import ClientsList from '@/pages/ClientsList';
 import ClientDetail from '@/pages/ClientDetail';
 import NewClient from '@/pages/NewClient';
 import TeamDirectory from '@/pages/TeamDirectory';
+import Logins from '@/pages/Logins';
 
-const queryClient = new QueryClient();
+const onError = (error: unknown) => {
+  if ((error as { status?: number }).status === 401) dispatchEvent(new Event(SIGNED_OUT_EVENT));
+};
+const queryClient = new QueryClient({
+  queryCache: new QueryCache({ onError }),
+  mutationCache: new MutationCache({ onError }),
+  defaultOptions: {
+    queries: {
+      retry: (count, error) => ((error as { status?: number }).status ?? 500) >= 500 && count < 2,
+    },
+  },
+});
 
 function Router() {
   return (
@@ -29,6 +43,7 @@ function Router() {
         <Route path="/clients/new" component={NewClient} />
         <Route path="/clients/:id" component={ClientDetail} />
         <Route path="/team" component={TeamDirectory} />
+        <Route path="/logins" component={Logins} />
         <Route component={NotFound} />
       </Switch>
     </AppLayout>
@@ -40,8 +55,10 @@ function App() {
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-            <Router />
+          <WouterRouter hook={useHashLocation}>
+            <AuthProvider>
+              <Router />
+            </AuthProvider>
           </WouterRouter>
           <Toaster />
         </TooltipProvider>

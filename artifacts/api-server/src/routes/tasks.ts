@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { currentUser } from "../middlewares/auth";
 import { datesToStrings } from "../lib/dates";
 import { eq } from "drizzle-orm";
 import { db, tasksTable, teamMembersTable, activityLogsTable } from "@workspace/db";
@@ -53,7 +54,7 @@ router.post("/matters/:id/tasks", async (req, res): Promise<void> => {
     matterId: params.data.id,
     action: "task_created",
     description: `Task created: ${task.title}`,
-    performedBy: "System",
+    performedBy: currentUser(res).name,
   });
   const team = await db.select().from(teamMembersTable);
   const teamMap = new Map(team.map((t) => [t.id, t.name]));
@@ -90,7 +91,7 @@ router.patch("/tasks/:id", async (req, res): Promise<void> => {
       matterId: task.matterId,
       action: "task_completed",
       description: `Task completed: ${task.title}`,
-      performedBy: "System",
+      performedBy: currentUser(res).name,
     });
   }
   const team = await db.select().from(teamMembersTable);

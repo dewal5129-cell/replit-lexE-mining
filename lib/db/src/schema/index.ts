@@ -6,3 +6,4 @@ export * from "./filings";
 export * from "./documents";
 export * from "./milestones";
 export * from "./activity";
+export * from "./users";

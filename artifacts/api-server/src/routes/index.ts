@@ -1,5 +1,6 @@
 import { Router } from "express";
 import healthRouter from "./health";
+import authRouter from "./auth";
 import clientsRouter from "./clients";
 import teamRouter from "./team";
 import mattersRouter from "./matters";
@@ -13,6 +14,8 @@ import dashboardRouter from "./dashboard";
 const router = Router();
 
 router.use(healthRouter);
+// Every router after this one needs a signed-in user.
+router.use(authRouter);
 router.use(clientsRouter);
 router.use(teamRouter);
 router.use(mattersRouter);

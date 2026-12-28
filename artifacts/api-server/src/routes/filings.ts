@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { currentUser } from "../middlewares/auth";
 import { datesToStrings } from "../lib/dates";
 import { eq } from "drizzle-orm";
 import { db, regulatoryFilingsTable, activityLogsTable } from "@workspace/db";
@@ -50,7 +51,7 @@ router.post("/matters/:id/filings", async (req, res): Promise<void> => {
     matterId: params.data.id,
     action: "filing_submitted",
     description: `Regulatory filing created: ${filing.filingType} with ${filing.agency}`,
-    performedBy: "System",
+    performedBy: currentUser(res).name,
   });
   res.status(201).json(CreateFilingResponse.parse(filing));
 });
@@ -80,7 +81,7 @@ router.patch("/filings/:id", async (req, res): Promise<void> => {
       matterId: filing.matterId,
       action: "filing_approved",
       description: `Filing approved by ${filing.agency}: ${filing.filingType}`,
-      performedBy: "System",
+      performedBy: currentUser(res).name,
     });
   }
   res.json(UpdateFilingResponse.parse(filing));

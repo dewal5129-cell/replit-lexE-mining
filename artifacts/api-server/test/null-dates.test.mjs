@@ -2,21 +2,29 @@
 // database: the test adds a client and a matter and removes them afterwards.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const port = Number(process.env.TEST_PORT ?? 5099);
 const base = `http://127.0.0.1:${port}/api`;
+const sha256 = (value) => createHash("sha256").update(value).digest("hex");
+const password = "correct horse battery";
+const email = "admin@example.com";
 const day = (value) => value && value.slice(0, 10);
 
 let server;
 let clientId;
 let matterId;
+let token;
 
 async function call(method, path, body) {
   const res = await fetch(`${base}${path}`, {
     method,
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      ...(token && { "x-session-token": token }),
+    },
     body: body && JSON.stringify(body),
   });
   const text = await res.text();
@@ -36,7 +44,7 @@ async function ok(method, path, body) {
 before(async () => {
   const entry = fileURLToPath(new URL("../dist/index.mjs", import.meta.url));
   server = spawn(process.execPath, [entry], {
-    env: { ...process.env, PORT: String(port), NODE_ENV: "production", LOG_LEVEL: "error" },
+    env: { ...process.env, PORT: String(port), NODE_ENV: "production", LOG_LEVEL: "error", SETUP_CODE_SHA256: sha256("test-code") },
     stdio: ["ignore", "ignore", "inherit"],
   });
   for (let attempt = 0; ; attempt++) {
@@ -48,6 +56,13 @@ before(async () => {
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
   }
+  // The database may already hold this login from an earlier run.
+  const { needsSetup } = await ok("GET", "/auth/status");
+  token = (
+    needsSetup
+      ? await ok("POST", "/auth/setup", { code: "test-code", name: "Test Admin", email, password })
+      : await ok("POST", "/auth/login", { email, password })
+  ).token;
   clientId = (await ok("POST", "/clients", {
     name: "Null date test",
     clientType: "corporate",

@@ -7,27 +7,54 @@ import {
   Gavel,
   ShieldAlert,
   Pickaxe,
+  KeyRound,
+  LogOut,
   Moon,
   Sun,
 } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAuth } from "@/contexts/AuthContext";
+
+const menu = [
+  { name: "Dashboard", icon: LayoutDashboard, path: "/" },
+  { name: "Matters", icon: Briefcase, path: "/matters" },
+  { name: "Clients", icon: Users, path: "/clients" },
+  { name: "Team Directory", icon: UserCircle, path: "/team" },
+  { name: "Logins", icon: KeyRound, path: "/logins" },
+];
+
+// The sidebar is hidden on phones, so they get this row of links instead.
+export function MobileNav() {
+  const [location] = useLocation();
+  const { signOut } = useAuth();
+  return (
+    <nav aria-label="Main" className="md:hidden sticky top-0 z-20 flex overflow-x-auto bg-sidebar text-sidebar-foreground px-2">
+      {menu.map((item) => (
+        <Link
+          key={item.path}
+          href={item.path}
+          className={`px-3 py-3 text-sm font-medium whitespace-nowrap ${
+            (item.path === "/" ? location === "/" : location.startsWith(item.path)) ? "text-sidebar-primary" : ""
+          }`}
+        >
+          {item.path === "/team" ? "Team" : item.name}
+        </Link>
+      ))}
+      <button type="button" onClick={signOut} className="px-3 py-3 text-sm font-medium whitespace-nowrap">Sign out</button>
+    </nav>
+  );
+}
 
 export function Sidebar() {
   const [location] = useLocation();
   const { theme, toggleTheme } = useTheme();
+  const { user, signOut } = useAuth();
 
   const isCurrent = (path: string) => {
     if (path === "/" && location !== "/") return false;
     if (path !== "/" && location.startsWith(path)) return true;
     return false;
   };
-
-  const menu = [
-    { name: "Dashboard", icon: LayoutDashboard, path: "/" },
-    { name: "Matters", icon: Briefcase, path: "/matters" },
-    { name: "Clients", icon: Users, path: "/clients" },
-    { name: "Team Directory", icon: UserCircle, path: "/team" },
-  ];
 
   return (
     <aside className="fixed top-0 left-0 w-64 h-screen bg-sidebar text-sidebar-foreground border-r border-sidebar-border hidden md:flex flex-col z-10">
@@ -87,6 +114,17 @@ export function Sidebar() {
             <p className="text-sm font-medium truncate">Barr. &#x2018;Wale Oladejo</p>
             <p className="text-xs text-sidebar-foreground/50 truncate">Principal Partner · CertMed, CertArb</p>
           </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 px-3">
+          <p className="text-xs text-sidebar-foreground/70 truncate">Signed in: {user.name}</p>
+          <button
+            type="button"
+            onClick={signOut}
+            className="flex items-center gap-1 text-xs font-medium whitespace-nowrap hover:text-sidebar-primary"
+          >
+            <LogOut className="w-3 h-3" /> Sign out
+          </button>
         </div>
 
         {/* Dark mode toggle + firm address */}
