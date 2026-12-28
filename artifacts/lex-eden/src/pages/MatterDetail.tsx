@@ -18,7 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
-import { getGetMatterQueryKey } from "@workspace/api-client-react";
+import { getGetMatterQueryKey, getGetMatterTimelineQueryKey } from "@workspace/api-client-react";
 
 // ── Stage sequences ────────────────────────────────────────────────────────
 
@@ -111,6 +111,7 @@ export default function MatterDetail() {
       {
         onSuccess: (updatedMatter) => {
           queryClient.invalidateQueries({ queryKey: getGetMatterQueryKey(matterId) });
+          queryClient.invalidateQueries({ queryKey: getGetMatterTimelineQueryKey(matterId) });
           toast({
             title: "Stage Advanced",
             description: `Matter is now in ${fmt(updatedMatter.stage)} stage.`,
