@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { and, asc, eq, lt, ne, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import { z } from "zod/v4";
 import { appSessionsTable, appUsersTable, db, type AppUser } from "@workspace/db";
 import { hashPassword, newOneTimePassword, newToken, sha256, verifyPassword } from "../lib/passwords";
@@ -89,23 +89,23 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Enter your email and password" });
     return;
   }
-  const [user] = await db.select().from(appUsersTable).where(eq(appUsersTable.email, parsed.data.email));
-  if (user?.lockedUntil && user.lockedUntil > new Date()) {
+  // Every attempt is counted before the slow password check, in one statement,
+  // so guesses sent together cannot slip past the limit.
+  const byEmail = eq(appUsersTable.email, parsed.data.email);
+  const [user] = await db
+    .update(appUsersTable)
+    .set({
+      failedLogins: sql`case when ${appUsersTable.failedLogins} + 1 >= ${MAX_FAILURES}::int then 0 else ${appUsersTable.failedLogins} + 1 end`,
+      lockedUntil: sql`case when ${appUsersTable.failedLogins} + 1 >= ${MAX_FAILURES}::int then now() + ${`${LOCK_MINUTES} minutes`}::interval else null end`,
+    })
+    .where(and(byEmail, or(isNull(appUsersTable.lockedUntil), lte(appUsersTable.lockedUntil, sql`now()`))))
+    .returning();
+  if (!user && (await db.select({ id: appUsersTable.id }).from(appUsersTable).where(byEmail)).length > 0) {
     res.status(429).json({ error: `Too many wrong passwords. Try again in ${LOCK_MINUTES} minutes.` });
     return;
   }
   const matches = await verifyPassword(parsed.data.password, user?.passwordHash ?? (await decoyHash));
   if (!user || !matches || !user.isActive) {
-    if (user && !matches) {
-      // Counted in the database, so parallel guesses are all counted.
-      await db
-        .update(appUsersTable)
-        .set({
-          failedLogins: sql`case when ${appUsersTable.failedLogins} + 1 >= ${MAX_FAILURES}::int then 0 else ${appUsersTable.failedLogins} + 1 end`,
-          lockedUntil: sql`case when ${appUsersTable.failedLogins} + 1 >= ${MAX_FAILURES}::int then now() + ${`${LOCK_MINUTES} minutes`}::interval else ${appUsersTable.lockedUntil} end`,
-        })
-        .where(eq(appUsersTable.id, user.id));
-    }
     res.status(401).json({ error: "Email or password is not right" });
     return;
   }

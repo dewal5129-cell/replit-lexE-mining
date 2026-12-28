@@ -30,8 +30,7 @@ app.use((_req, res, next) => {
   res.set("cache-control", "no-store");
   next();
 });
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ inflate: false }));
 
 app.use("/api", router);
 

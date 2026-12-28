@@ -104,6 +104,14 @@ test("staff must replace the one-time password and cannot manage logins", async 
   assert.equal((await login(staff.email, password)).status, 401);
 });
 
+test("guesses sent together cannot get past the limit", async () => {
+  const staff = await newStaff();
+  const guesses = await Promise.all(Array.from({ length: 60 }, () => login(staff.email, "wrong")));
+  const checked = guesses.filter((r) => r.status === 401).length;
+  assert.equal(checked, 6);
+  assert.equal(guesses.length - checked, guesses.filter((r) => r.status === 429).length);
+});
+
 test("six wrong passwords lock a login, even when sent together", async () => {
   const staff = await newStaff();
   await Promise.all(Array.from({ length: 6 }, () => login(staff.email, "wrong")));
@@ -116,6 +124,11 @@ test("signing out ends the session, and activity carries the person's name", asy
   const client = await call("POST", "/clients", { name: "Auth test", clientType: "corporate", email: "a@example.com" }, admin);
   const matter = await call("POST", "/matters", { clientId: client.data.id, title: "Auth test", matterCategory: "mining", matterType: "licensing" }, admin);
   try {
+    const forged = await call("POST", `/matters/${matter.data.id}/activity`, { action: "note", description: "Test", performedBy: "Someone else" }, admin);
+    assert.equal(forged.data.performedBy, "Test Admin");
+    const doc = await call("POST", `/matters/${matter.data.id}/documents`, { name: "Test", docType: "other", uploadedBy: "Someone else" }, admin);
+    assert.equal(doc.data.uploadedBy, "Test Admin");
+    await call("DELETE", `/documents/${doc.data.id}`, undefined, admin);
     const { data } = await call("GET", `/matters/${matter.data.id}/timeline`, undefined, admin);
     assert.equal(data[0].performedBy, "Test Admin");
   } finally {

@@ -5,6 +5,7 @@ import {
   CreateActivityLogBody,
   CreateActivityLogResponse,
 } from "@workspace/api-zod";
+import { currentUser } from "../middlewares/auth";
 
 const router: IRouter = Router();
 
@@ -22,6 +23,7 @@ router.post("/matters/:id/activity", async (req, res): Promise<void> => {
   const [log] = await db.insert(activityLogsTable).values({
     ...parsed.data,
     matterId: params.data.id,
+    performedBy: currentUser(res).name,
   }).returning();
   res.status(201).json(CreateActivityLogResponse.parse({ ...log, matterTitle: null }));
 });

@@ -37,6 +37,7 @@ router.post("/matters/:id/documents", async (req, res): Promise<void> => {
   const [doc] = await db.insert(documentsTable).values({
     ...parsed.data,
     matterId: params.data.id,
+    uploadedBy: currentUser(res).name,
   }).returning();
   await db.insert(activityLogsTable).values({
     matterId: params.data.id,
